@@ -270,12 +270,12 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
 </style>
 
 <style>
-/* Motion layer v3.1 — bolhas + interacao (o VIDRO nao e mexido aqui).
-   .fx e fixo, pointer-events:none, z-index:1 (acima das ondas, abaixo do
-   header z-50): bolhas de vidro sobem sozinhas; o brilho segue o cursor/dedo
-   com atraso liquido; parallax suave; toque/clique solta pulso + bolhas.
-   Leve: 10 bolhas, so transform/opacity animados. Desligado com
-   prefers-reduced-motion (CSS e JS). */
+/* Motion layer v3.2 — bolhas SO no toque/clique (o VIDRO nao e mexido aqui).
+   .fxl e fixo, pointer-events:none, z-index:1 (acima das ondas, abaixo do
+   header z-50): SEM bolhas ambientais flutuando; o brilho segue o cursor/dedo
+   com atraso liquido; toque/clique solta pulso + explosao de bolhas no ponto
+   tocado (inclusive em botoes/links). Leve: so transform/opacity animados.
+   Desligado com prefers-reduced-motion (CSS e JS). */
 .fxl{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .fxl-glow{position:absolute;left:50%;top:38%;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(140,225,255,.30),rgba(80,140,255,.16) 45%,transparent 70%);mix-blend-mode:screen;translate:-280px -280px;transition:translate 1s cubic-bezier(.2,.7,.2,1);animation:glow-breathe 6s ease-in-out infinite alternate}
 @keyframes glow-breathe{from{transform:scale(1)}to{transform:scale(1.18)}}
@@ -871,19 +871,8 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
  var fx=document.querySelector('.fxl'); if(!fx) return;
  var bubblesEl=fx.querySelector('.fxl-bubbles'), glow=fx.querySelector('.fxl-glow');
- var N=10, bubbles=[];
+ var bubbles=[]; /* v3.2: sem bolhas ambientais — bolhas só nascem no toque/clique */
  function rnd(a,b){return a+Math.random()*(b-a)}
- for(var i=0;i<N;i++){
-   var b=document.createElement('i'); b.className='b';
-   b.style.setProperty('--x', rnd(2,96).toFixed(1)+'%');
-   b.style.setProperty('--s', Math.round(rnd(9,44))+'px');
-   b.style.setProperty('--d', rnd(16,32).toFixed(1)+'s');
-   b.style.setProperty('--dl', (-rnd(0,30)).toFixed(1)+'s');
-   b.style.setProperty('--sw', rnd(2.6,5).toFixed(1)+'s');
-   b.style.setProperty('--swx', Math.round(rnd(8,26))+'px');
-   b.appendChild(document.createElement('b'));
-   bubblesEl.appendChild(b); bubbles.push(b);
- }
  var tx=innerWidth/2, ty=innerHeight*0.4, cx=tx, cy=ty, px=0, py=0, tpx=0, tpy=0, raf=null, seen=false;
  function loop(){
    cx+=(tx-cx)*0.08; cy+=(ty-cy)*0.08; px+=(tpx-px)*0.06; py+=(tpy-py)*0.06;
@@ -894,12 +883,6 @@ footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);
  function kick(){ if(!raf) raf=requestAnimationFrame(loop); }
  function onMove(x,y){
    seen=true; tx=x; ty=y; tpx=(x/innerWidth-.5); tpy=(y/innerHeight-.5); kick();
-   for(var i=0;i<bubbles.length;i++){
-     var r=bubbles[i].getBoundingClientRect();
-     var bx=r.left+r.width/2, by=r.top+r.height/2, dx=bx-x, dy=by-y, d=Math.sqrt(dx*dx+dy*dy);
-     if(d<110 && d>1){ var f=(110-d)/110*46; bubbles[i].style.translate=(dx/d*f).toFixed(1)+'px '+(dy/d*f).toFixed(1)+'px'; }
-     else if(bubbles[i].style.translate){ bubbles[i].style.translate='0px 0px'; }
-   }
  }
  addEventListener('pointermove', function(e){ onMove(e.clientX,e.clientY); }, {passive:true});
  var lastBurst=0;
