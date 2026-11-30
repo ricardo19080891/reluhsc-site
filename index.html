@@ -26,12 +26,23 @@
   --body:"IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --maxw:1180px;
+  /* Glassmorphism tokens (CSSPlayground guide): translucent tint, never
+     opacity on the whole element — text stays 100% solid. */
+  --glass-bg:color-mix(in srgb, var(--surface) 62%, transparent);
+  --glass-bg-strong:color-mix(in srgb, var(--surface-2) 68%, transparent);
+  --glass-border:rgba(230,244,242,.16);
+  --glass-hi:rgba(255,255,255,.09);
+  --glass-shadow:0 12px 30px rgba(0,0,0,.35);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(900px 520px at 85% -5%,rgba(46,230,214,.13),transparent 60%),radial-gradient(720px 520px at 8% 28%,rgba(11,127,120,.16),transparent 62%),radial-gradient(820px 620px at 50% 96%,rgba(46,230,214,.08),transparent 60%),var(--bg);background-attachment:fixed;color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+/* Reusable glass surface: 16px blur (<20px, perf.), translucent dark tint
+   (~62%), 1px translucent edge + top highlight, layered soft shadow. */
+.glass{background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
+@supports not (backdrop-filter:blur(16px)){.glass{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
 a{color:var(--accent)}
 a:hover{color:#9FF7EE}
@@ -45,7 +56,7 @@ p{margin:0}
 section{scroll-margin-top:84px}
 
 /* header */
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--glass-bg-strong);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border-bottom:1px solid var(--glass-border);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .top .bar{display:flex;align-items:center;gap:20px;min-height:68px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg)}
 .brand svg{flex:none}
@@ -81,28 +92,28 @@ nav.links a:hover{color:var(--fg)}
 .hero .meta span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent-deep);margin-right:8px;vertical-align:middle}
 .globe-box{position:relative;width:100%;max-width:480px;aspect-ratio:1;margin-left:auto}
 .globe-box canvas{width:100%;height:100%;display:block}
-.globe-tag{position:absolute;font-family:var(--mono);font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--surface) 85%,transparent);border:1px solid var(--line);padding:6px 10px;border-radius:8px;white-space:nowrap}
+.globe-tag{position:absolute;font-family:var(--mono);font-size:11.5px;color:var(--muted);background:var(--glass-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--glass-border);box-shadow:0 8px 20px rgba(0,0,0,.3);padding:6px 10px;border-radius:8px;white-space:nowrap}
 .globe-tag.t1{top:12%;left:0}
 .globe-tag.t2{bottom:16%;right:0}
 .globe-tag i{font-style:normal;color:var(--accent)}
 @media (max-width:860px){.hero .grid{grid-template-columns:minmax(0,1fr);padding-block:40px 48px;gap:24px}.globe-box{order:-1;max-width:300px;margin:0 auto}}
 
 /* stack strip */
-.stack{border-bottom:1px solid var(--line);background:var(--surface)}
+.stack{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--surface) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .stack .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;padding-block:20px}
 .stack .label{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .stack ul{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:0;padding:0;color:var(--muted);font-weight:500;font-size:15px}
 
 /* bands */
 .band{padding-block:96px}
-.band.alt{background:var(--surface);border-block:1px solid var(--line)}
+.band.alt{background:color-mix(in srgb,var(--surface) 55%,transparent);border-block:1px solid var(--line)}
 .head{display:grid;gap:14px;margin-bottom:48px}
 .head h2{font-size:clamp(28px,3.6vw,42px);font-weight:700;letter-spacing:-.015em}
 @media (max-width:640px){.band{padding-block:64px}}
 
 /* services */
 .services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.svc{background:var(--bg);padding:30px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.svc{background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);padding:30px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .svc .ix{font-family:var(--mono);font-size:12px;color:var(--faint)}
 .svc h3{font-size:20px;font-weight:600}
 .svc p{color:var(--muted);font-size:15px}
@@ -113,7 +124,7 @@ nav.links a:hover{color:var(--fg)}
 
 /* products */
 .products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.prod{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:30px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.prod{background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--glass-border);border-radius:16px;padding:30px;display:flex;flex-direction:column;gap:16px;min-width:0;box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
 .prod.feature{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
 .prod .top-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .prod h3{font-size:26px;font-weight:700}
@@ -141,7 +152,7 @@ nav.links a:hover{color:var(--fg)}
 @media (max-width:860px){.products{grid-template-columns:minmax(0,1fr)}.prod.feature{grid-template-columns:minmax(0,1fr)}.prod{padding:24px}}
 
 /* labs */
-.labs{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;border:1px dashed var(--line);border-radius:16px;padding:24px 28px}
+.labs{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;border:1px dashed var(--glass-border);border-radius:16px;padding:24px 28px;background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--glass-shadow)}
 .labs .lab-k{font-family:var(--display);font-size:13px;letter-spacing:.16em;color:var(--accent)}
 .labs h3{font-size:19px;font-weight:600}
 .labs p{color:var(--muted);font-size:15px;margin-top:4px}
@@ -168,7 +179,7 @@ nav.links a:hover{color:var(--fg)}
 
 /* principles */
 .prins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.prin{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:26px;display:grid;gap:10px;min-width:0}
+.prin{background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--glass-border);border-radius:14px;padding:26px;display:grid;gap:10px;min-width:0;box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
 .prin h3{font-size:19px;font-weight:600;display:flex;align-items:center;gap:12px}
 .prin svg{flex:none}
 .prin p{color:var(--muted);font-size:15px}
@@ -176,7 +187,7 @@ nav.links a:hover{color:var(--fg)}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px;align-items:center}
-.relu{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;display:grid;gap:14px}
+.relu{background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--glass-border);border-radius:16px;padding:26px;display:grid;gap:14px;box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
 .relu .fx{font-family:var(--mono);font-size:15px;color:var(--fg)}
 .relu .fx b{color:var(--accent);font-weight:500}
 .relu svg{width:100%;height:auto;max-width:100%}
@@ -191,12 +202,12 @@ nav.links a:hover{color:var(--fg)}
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px}
 .contact .info{display:grid;gap:18px;align-content:start}
-.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);border-radius:12px;padding:14px 16px;box-shadow:var(--glass-shadow)}
 .mail .k{font-family:var(--mono);font-size:12px;color:var(--faint);width:100%}
 .mail .v{font-family:var(--mono);font-size:16px;user-select:all;color:var(--fg);word-break:break-all}
 .mini{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;min-height:36px;padding:0 12px;font-size:13px;cursor:pointer;font-family:var(--body);margin-left:auto}
 .mini:hover{color:var(--fg);border-color:var(--accent-deep)}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;background:var(--glass-bg);backdrop-filter:blur(16px) saturate(1.25);-webkit-backdrop-filter:blur(16px) saturate(1.25);border:1px solid var(--glass-border);border-radius:16px;padding:28px;box-shadow:var(--glass-shadow),inset 0 1px 0 var(--glass-hi)}
 .field{display:grid;gap:6px;min-width:0}
 .field.full{grid-column:1 / -1}
 label{font-size:13.5px;color:var(--muted);font-weight:500}
