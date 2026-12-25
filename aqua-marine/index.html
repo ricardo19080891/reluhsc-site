@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#DCE8E6">
+<title>AQUA MARINE</title>
+<style>
+/* Mesmas cores e relevo do tema Teal do app. */
+:root{--bg:#DCE8E6;--ink:#1E2722;--muted:#56665F;--accent:#0F766E;--g1:#14B8A6;--g2:#0D9488;--ok:#2E7D5B;--warn:#A34A05;--track:#C4D8D4;
+--up:6px 6px 16px rgba(148,176,170,.8),-6px -6px 16px rgba(255,255,255,.95);--in:inset 4px 4px 9px rgba(148,176,170,.75),inset -4px -4px 9px rgba(255,255,255,.95)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{font-weight:700;font-size:19px;letter-spacing:.02em;white-space:nowrap}.brand b{color:var(--accent)}
+select{font:600 15px/1 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:0;border-radius:999px;padding:12px 14px;box-shadow:var(--up);min-height:44px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em;overflow-wrap:anywhere}
+h2{font-size:21px;margin:0;overflow-wrap:anywhere}h3{font-size:16px;margin:26px 0 12px}
+p{margin:0}.muted{color:var(--muted);font-size:14px}
+section{border-radius:30px;padding:20px;box-shadow:var(--up);margin-top:26px}
+.status{border-radius:22px;box-shadow:var(--in);padding:16px 18px;margin:16px 0 4px}
+.status strong{display:block;font-size:19px;line-height:1.3}
+.ok strong{color:var(--ok)}.bad strong{color:var(--warn)}
+.stale{color:var(--warn);font-weight:600;font-size:14px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.cell{border-radius:20px;box-shadow:var(--in);padding:13px 14px}
+.cell .v{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums}.cell .v small{font-size:13px;font-weight:500;color:var(--muted)}
+.cell .s{font-size:13px;font-weight:600}.s.ok{color:var(--ok)}.s.bad{color:var(--warn)}
+.chart{margin-top:14px}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-size:11px;fill:var(--muted)}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}
+.row{padding:12px 0;border-top:1px solid var(--track);font-size:14px}.row b{display:block}
+footer{margin-top:30px;font-size:13px;color:var(--muted)}
+#msg{margin-top:40px;text-align:center}
+#msg button{font:600 16px/1 inherit;font-family:inherit;margin-top:18px;color:#fff;background:#0B7A70;border:0;border-radius:999px;padding:15px 26px}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">AQUA <b>MARINE</b></span>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="pt">Português</option><option value="es">Español</option></select></header>
+<div id="app" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const URL_='https://rnsreqmfoyybkwtcustv.supabase.co/rest/v1/rpc/shared_water', KEY='sb_publishable_QupZohFF2jYTzNxQTt1Jrw_5rC6PE9w';
+// id, casas, ideal mín., ideal máx., unidade. Iguais a lib/water.dart do app.
+const P=[['ph',1,7.2,7.8,''],['cl',1,3,5,'ppm'],['br',1,3,5,'ppm'],['cc',1,0,.5,'ppm'],['alk',0,80,120,'ppm'],['ch',0,150,250,'ppm'],['cya',0,30,50,'ppm']];
+const T={
+en:{loc:'en-US',hi:'Your hot tub water',by:'Tested by {c}',ph:'pH',cl:'Free chlorine',br:'Bromine',cc:'Combined chlorine',alk:'Alkalinity',ch:'Calcium hardness',cya:'CYA (stabilizer)',
+ ok:'Within the ideal range',bad:'Outside the ideal range: {p}',part:'Partial test: pH and chlorine or bromine are needed for a verdict',last:'Last test: {d}',stale:'This test is more than 24 hours old. The water may have changed since then.',
+ in:'In range',low:'Low',high:'High',ideal:'ideal {a} – {b}',max:'up to {b}',charts:'Charts',old:'Previous tests ({n})',none:'No tests recorded yet.',noprop:'No properties linked to you yet.',
+ foot:'Results show the water at the time of each test. The shaded band is the ideal range.',load:'Loading…',bad_link:'This link is not valid or was cancelled. Ask for a new one.',net:'Could not load the data. Check your internet.',retry:'Try again'},
+pt:{loc:'pt-BR',hi:'A água do seu hot tub',by:'Medido por {c}',ph:'pH',cl:'Cloro livre',br:'Bromo',cc:'Cloro combinado',alk:'Alcalinidade',ch:'Dureza de cálcio',cya:'CYA (estabilizante)',
+ ok:'Dentro da faixa ideal',bad:'Fora da faixa ideal: {p}',part:'Teste parcial: faltam pH e cloro ou bromo para avaliar',last:'Último teste: {d}',stale:'Este teste tem mais de 24 horas. A água pode ter mudado desde então.',
+ in:'Na faixa',low:'Baixo',high:'Alto',ideal:'ideal {a} – {b}',max:'até {b}',charts:'Gráficos',old:'Testes anteriores ({n})',none:'Nenhum teste registrado ainda.',noprop:'Nenhuma propriedade ligada a você ainda.',
+ foot:'Os resultados mostram a água na hora de cada teste. A faixa colorida do gráfico é a faixa ideal.',load:'Carregando…',bad_link:'Este link não é válido ou foi cancelado. Peça um novo.',net:'Não consegui carregar os dados. Confira a internet.',retry:'Tentar de novo'},
+es:{loc:'es',hi:'El agua de tu hot tub',by:'Medido por {c}',ph:'pH',cl:'Cloro libre',br:'Bromo',cc:'Cloro combinado',alk:'Alcalinidad',ch:'Dureza de calcio',cya:'CYA (estabilizante)',
+ ok:'Dentro del rango ideal',bad:'Fuera del rango ideal: {p}',part:'Prueba parcial: faltan pH y cloro o bromo para evaluar',last:'Última prueba: {d}',stale:'Esta prueba tiene más de 24 horas. El agua puede haber cambiado desde entonces.',
+ in:'En rango',low:'Bajo',high:'Alto',ideal:'ideal {a} – {b}',max:'hasta {b}',charts:'Gráficos',old:'Pruebas anteriores ({n})',none:'Aún no hay pruebas registradas.',noprop:'Aún no hay propiedades vinculadas a ti.',
+ foot:'Los resultados muestran el agua en el momento de cada prueba. La franja del gráfico es el rango ideal.',load:'Cargando…',bad_link:'Este enlace no es válido o fue cancelado. Pide uno nuevo.',net:'No pude cargar los datos. Revisa tu internet.',retry:'Reintentar'}};
+const app=document.getElementById('app'), sel=document.getElementById('lang');
+let lang='en', data=null, state='load';
+try{lang=localStorage.getItem('aqua_lang')||(navigator.language||'en').slice(0,2)}catch(e){}
+if(!T[lang])lang='en';
+sel.value=lang;
+const t=(k,v={})=>Object.entries(v).reduce((s,[a,b])=>s.replaceAll('{'+a+'}',b),T[lang][k]||'');
+// Todo texto vindo do banco entra por textContent, nunca como HTML.
+function el(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(k=>k!=null));return e}
+function svg(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
+const num=(v,d)=>v.toLocaleString(T[lang].loc,{minimumFractionDigits:d,maximumFractionDigits:2});
+const date=s=>new Date(s).toLocaleString(T[lang].loc,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+function val(r,id){const v=r.v||{},n=x=>typeof x==='number'&&isFinite(x)?x:null;
+ if(id==='cc'){const a=n(v.cl),b=n(v.ct);return a==null||b==null?null:Math.max(0,Math.round((b-a)*100)/100)}
+ return n(v[id])}
+const st=(p,v)=>v<p[2]?'low':v>p[3]?'high':'in';
+function verdict(r){const out=P.filter(p=>{const v=val(r,p[0]);return v!=null&&st(p,v)!=='in'});
+ if(out.length)return{cls:'bad',text:t('bad',{p:out.map(p=>t(p[0])).join(', ')})};
+ if(val(r,'ph')!=null&&(val(r,'cl')!=null||val(r,'br')!=null))return{cls:'ok',text:t('ok')};
+ return{cls:'bad',text:t('part')}}
+function chart(p,rs){const pts=rs.map(r=>[+new Date(r.t),val(r,p[0])]).filter(x=>x[1]!=null).slice(0,30).reverse();
+ if(pts.length<2)return null;
+ const W=320,H=120,L=6,R=42,top=12,bot=24,ys=pts.map(x=>x[1]).concat(p[2],p[3]);
+ let a=Math.min(...ys),b=Math.max(...ys);const pad=(b-a)*.12;a=Math.max(0,a-pad);b+=pad;
+ const t0=pts[0][0],t1=pts.at(-1)[0],x=v=>t1===t0?L:L+(v-t0)/(t1-t0)*(W-L-R),y=v=>top+(b-v)/(b-a)*(H-top-bot);
+ const last=pts.at(-1)[1],s=svg('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':t(p[0])+': '+pts.map(q=>num(q[1],p[1])).join(', ')});
+ s.append(svg('rect',{x:L,y:y(p[3]),width:W-L-R,height:y(p[2])-y(p[3]),rx:6,fill:'#14B8A6',opacity:.2}),
+  svg('polyline',{points:pts.map(q=>x(q[0])+','+y(q[1])).join(' '),fill:'none',stroke:'#0F766E','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
+ for(const q of pts)s.append(svg('circle',{cx:x(q[0]),cy:y(q[1]),r:q===pts.at(-1)?5:3,fill:st(p,q[1])==='in'?'#0F766E':'#A34A05'}));
+ const d=v=>new Date(v).toLocaleDateString(T[lang].loc,{day:'numeric',month:'short'});
+ s.append(svg('text',{x:W-R+10,y:y(last)+5,style:'font-weight:700;font-size:14px;fill:#1E2722'},num(last,p[1])),svg('text',{x:L,y:H-4},d(t0)),svg('text',{x:W-R,y:H-4,'text-anchor':'end'},d(t1)));
+ return el('div','chart',el('p','muted',t(p[0])+(p[4]?' · '+p[4]:'')),s)}
+function property(p){const rs=p.readings||[],box=el('section','',el('h2','',p.name));
+ if(!rs.length){box.append(el('p','muted',t('none')));return box}
+ const r=rs[0],v=verdict(r),status=el('div','status '+v.cls,el('strong','',v.text),el('p','muted',t('last',{d:date(r.t)})));
+ if(Date.now()-new Date(r.t)>864e5)status.append(el('p','stale',t('stale')));
+ const grid=el('div','grid');
+ for(const q of P){const x=val(r,q[0]);if(x==null)continue;const s=st(q,x);
+  grid.append(el('div','cell',el('div','muted',t(q[0])),el('div','v',num(x,q[1])+' ',el('small','',q[4])),el('div','s '+(s==='in'?'ok':'bad'),t(s)),
+   el('div','muted',q[0]==='cc'?t('max',{b:num(q[3],q[1])}):t('ideal',{a:num(q[2],q[1]),b:num(q[3],q[1])}))))}
+ box.append(status,grid);
+ const cs=P.map(q=>chart(q,rs)).filter(Boolean);
+ if(cs.length)box.append(el('h3','',t('charts')),...cs);
+ if(rs.length>1)box.append(el('details','',el('summary','',t('old',{n:rs.length-1})),...rs.slice(1).map(o=>el('div','row',el('b','',date(o.t)),
+   P.map(q=>[q,val(o,q[0])]).filter(z=>z[1]!=null).map(([q,z])=>t(q[0])+' '+num(z,q[1])).join(' · '),el('div','s '+verdict(o).cls,verdict(o).text)))));
+ return box}
+function render(){document.documentElement.lang=lang;app.replaceChildren();
+ if(state!=='ok'){const m=el('div','',el('p','',t(state)));m.id='msg';if(state==='net'){const b=el('button','',t('retry'));b.onclick=load;m.append(b)}app.append(m);return}
+ app.append(el('h1','',t('hi')),el('p','muted',data.host+' · '+t('by',{c:data.company})));
+ if(!data.properties.length)app.append(el('section','',el('p','muted',t('noprop'))));
+ for(const p of data.properties)app.append(property(p));
+ app.append(el('footer','',t('foot')))}
+async function load(){const token=location.hash.slice(1);data=null;
+ if(!/^[0-9a-f]{64}$/.test(token)){state='bad_link';return render()}
+ state='load';render();
+ try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify({token}),signal:AbortSignal.timeout(20000)});
+  if(!r.ok)throw Error(r.status);
+  const j=await r.json();if(location.hash.slice(1)!==token)return;
+  data=j;state=j?'ok':'bad_link'}catch(e){state='net'}
+ render()}
+sel.onchange=()=>{lang=sel.value;try{localStorage.setItem('aqua_lang',lang)}catch(e){}render()};
+addEventListener('hashchange',load);load();
+</script>
+</body>
+</html>
